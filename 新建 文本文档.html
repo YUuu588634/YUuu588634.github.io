@@ -1,0 +1,1589 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+    <title>宿舍可折叠分层文具收纳架 - 项目汇报</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif': ['Crimson Text', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#2c5530',
+                        'secondary': '#8b956d',
+                        'accent': '#d4a574',
+                        'neutral': '#f7f5f0',
+                        'base': '#ffffff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-overlay {
+            background: linear-gradient(135deg, rgba(44, 85, 48, 0.9) 0%, rgba(139, 149, 109, 0.8) 100%);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 1.5rem;
+            height: auto;
+        }
+        .bento-main {
+            grid-row: 1 / 3;
+        }
+        @media (max-width: 768px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+        }
+        .toc-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(247, 245, 240, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(44, 85, 48, 0.1);
+            z-index: 1000;
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+        }
+        .content-offset {
+            margin-left: 280px;
+        }
+        .citation-link {
+            color: #2c5530;
+            text-decoration: underline;
+            font-weight: 500;
+        }
+        .citation-link:hover {
+            color: #8b956d;
+        }
+        .persona-card {
+            background: linear-gradient(135deg, #f7f5f0 0%, rgba(212, 165, 116, 0.1) 100%);
+            border-left: 4px solid #d4a574;
+        }
+        .journey-map {
+            background: rgba(139, 149, 109, 0.05);
+        }
+        .mermaid-container {
+            display: flex;
+            justify-content: center;
+            min-height: 300px;
+            max-height: 800px;
+            background: #ffffff;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mermaid-container .mermaid {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            cursor: grab;
+            transition: transform 0.3s ease;
+            transform-origin: center center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none; /* 防止触摸设备上的默认行为 */
+            -webkit-user-select: none; /* 防止文本选择 */
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .mermaid-container .mermaid svg {
+            max-width: 100%;
+            height: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .mermaid-container .mermaid:active {
+            cursor: grabbing;
+        }
+
+        .mermaid-container.zoomed .mermaid {
+            height: 100%;
+            width: 100%;
+            cursor: grab;
+        }
+
+        .mermaid-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .mermaid-control-btn {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #374151;
+            font-size: 14px;
+            min-width: 36px;
+            height: 36px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mermaid-control-btn:hover {
+            background: #f8fafc;
+            border-color: #3b82f6;
+            color: #3b82f6;
+            transform: translateY(-1px);
+        }
+
+        .mermaid-control-btn:active {
+            transform: scale(0.95);
+        }
+        /* Custom Mermaid theme for better contrast and unified styling */
+        .mermaid .node rect,
+        .mermaid .node circle,
+        .mermaid .node ellipse,
+        .mermaid .node polygon {
+            stroke: #2c5530 !important;
+            stroke-width: 2px !important;
+        }
+        
+        .mermaid .node .label {
+            color: #2c5530 !important;
+            font-weight: 600 !important;
+            font-size: 14px !important;
+        }
+        
+        .mermaid .edgePath .path {
+            stroke: #8b956d !important;
+            stroke-width: 2px !important;
+        }
+        
+        .mermaid .edgeLabel {
+            background-color: #ffffff !important;
+            color: #2c5530 !important;
+            font-weight: 500 !important;
+        }
+        
+        /* Enhanced contrast for different node types with proper background colors */
+        .mermaid .node[class*="default"] rect {
+            fill: #f7f5f0 !important;
+        }
+        
+        .mermaid .node[class*="default"] .label {
+            color: #2c5530 !important;
+        }
+        
+        /* Decision nodes special styling */
+        .mermaid .node[class*="decision"] polygon {
+            fill: #d4a574 !important;
+        }
+        
+        .mermaid .node[class*="decision"] .label {
+            color: #ffffff !important;
+            font-weight: 700 !important;
+        }
+        /* Timeline specific styling for better contrast */
+        .mermaid .section0, .mermaid .section1, .mermaid .section2, .mermaid .section3 {
+            fill: #f7f5f0 !important;
+        }
+        
+        .mermaid .cScale0, .mermaid .cScale1, .mermaid .cScale2 {
+            fill: #2c5530 !important;
+        }
+        
+        .mermaid .cScale0 text, .mermaid .cScale1 text, .mermaid .cScale2 text {
+            fill: #ffffff !important;
+            font-weight: 600 !important;
+        }
+        
+        /* Timeline section background colors */
+        .mermaid .timeline-section[class*="section0"] rect {
+            fill: rgba(44, 85, 48, 0.1) !important;
+        }
+        
+        .mermaid .timeline-section[class*="section1"] rect {
+            fill: rgba(139, 149, 109, 0.1) !important;
+        }
+        
+        .mermaid .timeline-section[class*="section2"] rect {
+            fill: rgba(212, 165, 116, 0.1) !important;
+        }
+        
+        .mermaid .timeline-section rect {
+            stroke: #2c5530 !important;
+            stroke-width: 1px !important;
+        }
+        
+        .mermaid .timeline-section text {
+            fill: #2c5530 !important;
+            font-weight: 500 !important;
+        }
+        
+        /* Task text styling for better contrast */
+        .mermaid .taskText {
+            fill: #2c5530 !important;
+            font-weight: 500 !important;
+        }
+        
+        .mermaid .taskTextOutsideRight, .mermaid .taskTextOutsideLeft {
+            fill: #2c5530 !important;
+            font-weight: 500 !important;
+        }
+        
+        /* Active task styling */
+        .mermaid .active0, .mermaid .active1, .mermaid .active2, .mermaid .active3 {
+            fill: #d4a574 !important;
+        }
+        
+        .mermaid .active0 text, .mermaid .active1 text, .mermaid .active2 text, .mermaid .active3 text {
+            fill: #ffffff !important;
+            font-weight: 600 !important;
+        }
+        
+        .mermaid .section0 rect, .mermaid .section1 rect, .mermaid .section2 rect {
+            fill: rgba(44, 85, 48, 0.1) !important;
+            stroke: #2c5530 !important;
+            stroke-width: 2px !important;
+        }
+        
+        .mermaid .section0 .taskText, .mermaid .section1 .taskText, .mermaid .section2 .taskText {
+            fill: #2c5530 !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+        }
+        
+        /* User journey map specific styling */
+        .journey-map .mermaid .node rect {
+            fill: rgba(212, 165, 116, 0.2) !important;
+        }
+        
+        .journey-map .mermaid .node .label {
+            color: #2c5530 !important;
+            font-weight: 600 !important;
+        }
+        
+        .journey-map .mermaid .edgePath .path {
+            stroke: #8b956d !important;
+            stroke-width: 3px !important;
+        }
+        @media (max-width: 1024px) {
+            .mermaid-control-btn:not(.reset-zoom) {
+                display: none;
+            }
+            .mermaid-controls {
+                top: auto;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+        @media (max-width: 768px) {
+            .toc-fixed {
+                display: none;
+            }
+            .content-offset {
+                margin-left: 0;
+            }
+            .bento-grid {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            .hero-overlay {
+                padding: 1.5rem;
+            }
+            .hero-overlay .text-5xl, .hero-overlay .text-6xl {
+                font-size: 2.5rem;
+                line-height: 1.2;
+            }
+            .hero-overlay .text-xl {
+                font-size: 1rem;
+            }
+            .hero-overlay .flex {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+  <base target="_blank">
+</head>
+
+  <body class="bg-neutral font-sans overflow-x-hidden">
+    <!-- Fixed Table of Contents -->
+    <nav class="toc-fixed">
+      <div class="mb-6">
+        <h3 class="font-serif font-semibold text-primary text-lg mb-3">目录导航</h3>
+      </div>
+      <ul class="space-y-2 text-sm">
+        <li>
+          <a href="#hero" class="block py-2 px-3 text-secondary hover:text-primary hover:bg-white rounded transition-colors">项目封面</a>
+        </li>
+        <li>
+          <a href="#pain-discovery" class="block py-2 px-3 text-secondary hover:text-primary hover:bg-white rounded transition-colors">痛点发现</a>
+        </li>
+        <li>
+          <a href="#problem-definition" class="block py-2 px-3 text-secondary hover:text-primary hover:bg-white rounded transition-colors">问题定义</a>
+        </li>
+        <li>
+          <a href="#solution-design" class="block py-2 px-3 text-secondary hover:text-primary hover:bg-white rounded transition-colors">方案构思</a>
+        </li>
+        <li>
+          <a href="#prototype" class="block py-2 px-3 text-secondary hover:text-primary hover:bg-white rounded transition-colors">原型制作</a>
+        </li>
+        <li>
+          <a href="#showcase" class="block py-2 px-3 text-secondary hover:text-primary hover:bg-white rounded transition-colors">效果展示</a>
+        </li>
+        <li>
+          <a href="#highlights" class="block py-2 px-3 text-secondary hover:text-primary hover:bg-white rounded transition-colors">创意亮点</a>
+        </li>
+        <li>
+          <a href="#conclusion" class="block py-2 px-3 text-secondary hover:text-primary hover:bg-white rounded transition-colors">总结展望</a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="content-offset">
+      <!-- Hero Section -->
+      <section id="hero" class="relative min-h-screen bg-gradient-to-br from-neutral to-white">
+        <div class="container mx-auto px-6 py-12">
+          <div class="bento-grid max-w-7xl mx-auto">
+            <!-- Main Content -->
+            <div class="bento-main relative">
+              <div class="relative overflow-hidden rounded-2xl shadow-2xl">
+                <img src="https://kimi-web-img.moonshot.cn/img/pic2.zhimg.com/9dcde08a4ec56515694db2d3f29cb48059252ca9.jpg" alt="大学生宿舍整洁的桌面收纳架" class="w-full h-96 object-cover" size="large" aspect="wide" style="photo" query="宿舍桌面收纳架" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                <div class="hero-overlay absolute inset-0 flex items-center justify-center">
+                  <div class="text-center text-white px-8">
+                    <h1 class="font-serif text-5xl md:text-6xl font-semibold mb-6 leading-tight">
+                      <em>宿舍可折叠分层</em>
+                      <br/>
+                      <span class="text-accent">文具收纳架</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl font-light mb-8 opacity-90">
+                      让快递盒变身，还你一个清爽书桌！
+                    </p>
+                    <div class="flex items-center justify-center space-x-6 text-sm opacity-80">
+                      <span><i class="fas fa-users mr-2"></i>设计思维创意改造营</span>
+                      <span><i class="fas fa-leaf mr-2"></i>环保可持续</span>
+                      <span><i class="fas fa-tools mr-2"></i>DIY易制作</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Side Cards -->
+            <div class="space-y-6">
+              <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                <h3 class="font-serif text-xl font-semibold text-primary mb-3">项目亮点</h3>
+                <ul class="space-y-2 text-sm text-secondary">
+                  <li class="flex items-center"><i class="fas fa-check text-accent mr-2"></i>100%环保材料</li>
+                  <li class="flex items-center"><i class="fas fa-check text-accent mr-2"></i>零成本DIY</li>
+                  <li class="flex items-center"><i class="fas fa-check text-accent mr-2"></i>可折叠设计</li>
+                  <li class="flex items-center"><i class="fas fa-check text-accent mr-2"></i>灵活分区</li>
+                </ul>
+              </div>
+
+              <div class="bg-primary text-white p-6 rounded-xl">
+                <h3 class="font-serif text-xl font-semibold mb-3">调研数据</h3>
+                <div class="space-y-3 text-sm">
+                  <div class="flex justify-between">
+                    <span>桌面杂乱率</span>
+                    <span class="font-semibold">85%</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>DIY意愿度</span>
+                    <span class="font-semibold">90%</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span>成本节约</span>
+                    <span class="font-semibold">100%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Table of Contents -->
+      <section class="py-16 bg-white">
+        <div class="container mx-auto px-6">
+          <div class="max-w-4xl mx-auto">
+            <h2 class="font-serif text-3xl font-semibold text-primary mb-8 text-center">我们的设计之旅</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+              <div class="text-center p-6 bg-neutral rounded-xl">
+                <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                  <i class="fas fa-search text-2xl"></i>
+                </div>
+                <h3 class="font-serif text-lg font-semibold text-primary mb-2">痛点发现</h3>
+                <p class="text-sm text-secondary">Day 1 - 源于生活的小烦恼</p>
+              </div>
+              <div class="text-center p-6 bg-neutral rounded-xl">
+                <div class="w-16 h-16 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                  <i class="fas fa-lightbulb text-2xl"></i>
+                </div>
+                <h3 class="font-serif text-lg font-semibold text-primary mb-2">方案构思</h3>
+                <p class="text-sm text-secondary">Day 2 - 脑洞大开与最优选择</p>
+              </div>
+              <div class="text-center p-6 bg-neutral rounded-xl">
+                <div class="w-16 h-16 bg-secondary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                  <i class="fas fa-tools text-2xl"></i>
+                </div>
+                <h3 class="font-serif text-lg font-semibold text-primary mb-2">原型制作</h3>
+                <p class="text-sm text-secondary">Day 3-5 - 变废为宝的魔法</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pain Discovery Section -->
+      <section id="pain-discovery" class="py-20 bg-gradient-to-b from-neutral to-white">
+        <div class="container mx-auto px-6">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="font-serif text-4xl font-semibold text-primary mb-12 text-center">痛点发现 —— 源于生活的&#34;小烦恼&#34;</h2>
+
+            <!-- Focus Scene -->
+            <div class="mb-16">
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-6">聚焦场景：宿舍桌面学习区</h3>
+              <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                  <p class="text-gray-700 leading-relaxed mb-4">
+                    本项目聚焦于大学生宿舍内一个核心且普遍的场景——<strong>桌面学习区</strong>。该场景是大学生进行课业学习、阅读、写作、使用电脑等日常活动的主要场所，其整洁度、功能性和舒适度直接影响到学生的学习效率和生活质量。
+                  </p>
+                  <p class="text-gray-700 leading-relaxed">
+                    然而，由于宿舍空间普遍有限，桌面区域往往身兼数职，既是学习区，也是生活用品的临时堆放点。这种空间的复合利用，加上学生群体普遍拥有的大量文具、书籍、电子设备及杂物，导致桌面极易陷入混乱状态。
+                  </p>
+                </div>
+                <div class="relative">
+                  <img src="https://kimi-web-img.moonshot.cn/img/pica.zhimg.com/8de8c839f77eda21dd513b45d3d425dc2df198e1.jpg" alt="杂乱的大学生宿舍桌面，堆满书籍和文具" class="w-full h-64 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="photo" query="杂乱的大学生宿舍桌面" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent rounded-xl"></div>
+                </div>
+              </div>
+              <div class="mt-6 p-4 bg-white rounded-lg border-l-4 border-primary">
+                <p class="text-sm text-secondary italic">
+                  根据<a href="https://news.e21.cn/info/1161/147331.htm" class="citation-link" target="_blank">相关报道</a>，
+                  &#34;书桌上零食袋、文具混在一起&#34;是高校宿舍的常见问题，这种混乱不仅降低了空间的有效利用率，更在无形中增加了学生寻找物品的时间成本。
+                </p>
+              </div>
+            </div>
+
+            <!-- User Research -->
+            <div class="mb-16">
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">用户调研</h3>
+
+              <!-- Interview Records -->
+              <div class="mb-12">
+                <h4 class="font-serif text-xl font-semibold text-primary mb-6">用户访谈记录</h4>
+                <div class="grid md:grid-cols-2 gap-6">
+                  <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <div class="flex items-start space-x-4">
+                      <div class="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-quote-left"></i>
+                      </div>
+                      <div>
+                        <p class="text-gray-700 italic mb-2">&#34;笔和橡皮总是滚到角落里，找起来太费劲了！&#34;</p>
+                        <p class="text-sm text-secondary">—— 同学A</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <div class="flex items-start space-x-4">
+                      <div class="w-12 h-12 bg-secondary text-white rounded-full flex items-center justify-center">
+                        <i class="fas fa-quote-left"></i>
+                      </div>
+                      <div>
+                        <p class="text-gray-700 italic mb-2">&#34;桌面太小，文具一多就乱成一团。&#34;</p>
+                        <p class="text-sm text-secondary">—— 同学B</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Survey Data -->
+              <div class="mb-12">
+                <h4 class="font-serif text-xl font-semibold text-primary mb-6">问卷调查数据</h4>
+                <div class="grid md:grid-cols-3 gap-6">
+                  <div class="bg-gradient-to-br from-primary to-secondary text-white p-6 rounded-xl">
+                    <div class="text-3xl font-bold mb-2">85%</div>
+                    <div class="text-sm opacity-90">桌面杂乱率</div>
+                    <div class="text-xs opacity-75 mt-1">经常或偶尔杂乱</div>
+                  </div>
+                  <div class="bg-gradient-to-br from-accent to-secondary text-white p-6 rounded-xl">
+                    <div class="text-3xl font-bold mb-2">72%</div>
+                    <div class="text-sm opacity-90">文具管理困难</div>
+                    <div class="text-xs opacity-75 mt-1">小物件多，无处放置</div>
+                  </div>
+                  <div class="bg-gradient-to-br from-secondary to-primary text-white p-6 rounded-xl">
+                    <div class="text-3xl font-bold mb-2">90%</div>
+                    <div class="text-sm opacity-90">DIY意愿度</div>
+                    <div class="text-xs opacity-75 mt-1">愿意尝试废旧材料制作</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pain Points Summary -->
+            <div>
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">痛点总结</h3>
+              <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-primary">
+                  <div class="w-12 h-12 bg-primary text-white rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-puzzle-piece"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3">文具杂乱，分类困难</h4>
+                  <p class="text-gray-700 text-sm leading-relaxed">文具等小物件太多，没有固定地方放置，容易在桌面上散落、滚动，甚至混杂在一起。</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-accent">
+                  <div class="w-12 h-12 bg-accent text-white rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-clock"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3">取用不便，浪费时间</h4>
+                  <p class="text-gray-700 text-sm leading-relaxed">大部分学生在寻找特定文具时需要花费1-3分钟，严重影响学习效率。</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-secondary">
+                  <div class="w-12 h-12 bg-secondary text-white rounded-full flex items-center justify-center mb-4">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3">侵占有限的学习空间</h4>
+                  <p class="text-gray-700 text-sm leading-relaxed">桌面空间本就不足，杂乱的文具进一步压缩了有效工作区域。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Problem Definition Section -->
+      <section id="problem-definition" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+          <div class="max-w-4xl mx-auto">
+            <h2 class="font-serif text-4xl font-semibold text-primary mb-12 text-center">问题定义 —— 一针见血</h2>
+
+            <!-- Precise Definition -->
+            <div class="mb-16">
+              <div class="bg-gradient-to-r from-primary to-secondary text-white p-8 rounded-2xl shadow-xl">
+                <h3 class="font-serif text-2xl font-semibold mb-6">精准定义</h3>
+                <blockquote class="text-lg leading-relaxed italic">
+                  &#34;针对大学生在宿舍桌面学习场景下的&#39;文具杂乱、取用耗时、空间拥挤&#39;痛点，设计一款<strong>易于获取材料、便于制作、可灵活收纳</strong>的文具整理解决方案。&#34;
+                </blockquote>
+              </div>
+            </div>
+
+            <!-- User Persona -->
+            <div class="mb-16">
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">用户画像 (Persona)</h3>
+              <div class="persona-card p-8 rounded-2xl shadow-lg">
+                <div class="flex items-center mb-6">
+                  <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center mr-4">
+                    <i class="fas fa-user text-2xl"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-serif text-xl font-semibold text-primary">王小明</h4>
+                    <p class="text-secondary">20岁 | 计算机专业大二学生</p>
+                  </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <h5 class="font-semibold text-primary mb-3">背景特征</h5>
+                    <ul class="space-y-2 text-gray-700 text-sm">
+                      <li class="flex items-start"><i class="fas fa-dot-circle text-accent mr-2 mt-1"></i>与三位室友同住</li>
+                      <li class="flex items-start"><i class="fas fa-dot-circle text-accent mr-2 mt-1"></i>喜欢在宿舍学习和编写代码</li>
+                      <li class="flex items-start"><i class="fas fa-dot-circle text-accent mr-2 mt-1"></i>经常熬夜写作业</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h5 class="font-semibold text-primary mb-3">核心痛点</h5>
+                    <ul class="space-y-2 text-gray-700 text-sm">
+                      <li class="flex items-start"><i class="fas fa-exclamation-circle text-red-500 mr-2 mt-1"></i>桌面总是乱糟糟</li>
+                      <li class="flex items-start"><i class="fas fa-exclamation-circle text-red-500 mr-2 mt-1"></i>找不到需要的文具</li>
+                      <li class="flex items-start"><i class="fas fa-exclamation-circle text-red-500 mr-2 mt-1"></i>浪费时间，影响编程思路</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- User Journey Map -->
+            <div>
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">用户旅程地图</h3>
+              <div class="journey-map p-8 rounded-2xl shadow-lg">
+                <div class="grid md:grid-cols-3 gap-6">
+                  <div class="text-center">
+                    <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                      <i class="fas fa-play text-2xl"></i>
+                    </div>
+                    <h4 class="font-serif text-lg font-semibold text-primary mb-3">学习前</h4>
+                    <p class="text-sm text-gray-700 mb-3"><strong>痛点：</strong>找不到需要的笔或橡皮</p>
+                    <p class="text-xs text-secondary"><strong>机会点：</strong>提供清晰、固定的文具存放位置</p>
+                  </div>
+                  <div class="text-center">
+                    <div class="w-16 h-16 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                      <i class="fas fa-cog text-2xl"></i>
+                    </div>
+                    <h4 class="font-serif text-lg font-semibold text-primary mb-3">学习中</h4>
+                    <p class="text-sm text-gray-700 mb-3"><strong>痛点：</strong>桌面空间被侵占</p>
+                    <p class="text-xs text-secondary"><strong>机会点：</strong>通过垂直收纳，释放核心工作区</p>
+                  </div>
+                  <div class="text-center">
+                    <div class="w-16 h-16 bg-secondary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                      <i class="fas fa-stop text-2xl"></i>
+                    </div>
+                    <h4 class="font-serif text-lg font-semibold text-primary mb-3">学习后</h4>
+                    <p class="text-sm text-gray-700 mb-3"><strong>痛点：</strong>收拾过程繁琐</p>
+                    <p class="text-xs text-secondary"><strong>机会点：</strong>设计简单易行的收纳归位流程</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Solution Design Section -->
+      <section id="solution-design" class="py-20 bg-gradient-to-b from-neutral to-white">
+        <div class="container mx-auto px-6">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="font-serif text-4xl font-semibold text-primary mb-12 text-center">方案构思 —— 脑洞大开与最优选择</h2>
+
+            <!-- Alternative Solutions -->
+            <div class="mb-16">
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">备选方案</h3>
+              <div class="grid md:grid-cols-3 gap-8">
+                <!-- Solution A -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                  <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-hanging text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3 text-center">方案A：悬挂式</h4>
+                  <p class="text-sm text-gray-700 mb-4">利用床边栏杆悬挂收纳袋，制作相对简单，不占用桌面空间。</p>
+                  <div class="space-y-2 text-xs">
+                    <div class="flex items-center text-green-600">
+                      <i class="fas fa-plus mr-2"></i>制作相对简单
+                    </div>
+                    <div class="flex items-center text-green-600">
+                      <i class="fas fa-plus mr-2"></i>不占用桌面空间
+                    </div>
+                    <div class="flex items-center text-red-500">
+                      <i class="fas fa-minus mr-2"></i>容量有限
+                    </div>
+                    <div class="flex items-center text-red-500">
+                      <i class="fas fa-minus mr-2"></i>承重性不足
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Solution B -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                  <div class="w-16 h-16 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-drawer text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3 text-center">方案B：抽屉式</h4>
+                  <p class="text-sm text-gray-700 mb-4">用纸盒制作多层抽屉柜，防尘效果好，视觉上整洁。</p>
+                  <div class="space-y-2 text-xs">
+                    <div class="flex items-center text-green-600">
+                      <i class="fas fa-plus mr-2"></i>防尘效果好
+                    </div>
+                    <div class="flex items-center text-green-600">
+                      <i class="fas fa-plus mr-2"></i>视觉上整洁
+                    </div>
+                    <div class="flex items-center text-red-500">
+                      <i class="fas fa-minus mr-2"></i>制作相对复杂
+                    </div>
+                    <div class="flex items-center text-red-500">
+                      <i class="fas fa-minus mr-2"></i>无法折叠，灵活性差
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Solution C -->
+                <div class="bg-gradient-to-br from-secondary to-primary text-white p-6 rounded-xl shadow-lg border-2 border-accent">
+                  <div class="w-16 h-16 bg-white text-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-star text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold mb-3 text-center">方案C：折叠分层架</h4>
+                  <p class="text-sm mb-4 opacity-90">利用瓦楞纸板制作可折叠、分层的立式收纳架，完美契合项目目标。</p>
+                  <div class="space-y-2 text-xs">
+                    <div class="flex items-center">
+                      <i class="fas fa-check mr-2"></i>易落地，零成本
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-check mr-2"></i>有创意，可折叠
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-check mr-2"></i>环保实用，灵活分区
+                    </div>
+                    <div class="flex items-center">
+                      <i class="fas fa-check mr-2"></i>垂直收纳，释放空间
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optimal Solution -->
+            <div>
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8 text-center">最优方案选择：方案C</h3>
+
+              <!-- Solution Timeline -->
+              <div class="bg-white p-8 rounded-2xl shadow-xl mb-8">
+                <div class="mermaid-container">
+                  <div class="mermaid-controls">
+                    <button class="mermaid-control-btn zoom-in" title="放大">
+                      <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button class="mermaid-control-btn zoom-out" title="缩小">
+                      <i class="fas fa-search-minus"></i>
+                    </button>
+                    <button class="mermaid-control-btn reset-zoom" title="重置">
+                      <i class="fas fa-expand-arrows-alt"></i>
+                    </button>
+                    <button class="mermaid-control-btn fullscreen" title="全屏查看">
+                      <i class="fas fa-expand"></i>
+                    </button>
+                  </div>
+                  <div class="mermaid" id="solution-timeline">
+                    timeline
+                    title &#34;方案C开发流程&#34;
+
+                    section &#34;设计阶段&#34;
+                    概念构思 : &#34;可折叠分层设计&#34;
+                    结构验证 : &#34;承重与稳定性测试&#34;
+
+                    section &#34;制作阶段&#34;
+                    材料准备 : &#34;废旧快递盒收集&#34;
+                    裁剪组装 : &#34;精确测量与组装&#34;
+                    功能测试 : &#34;折叠与收纳测试&#34;
+
+                    section &#34;优化阶段&#34;
+                    装饰美化 : &#34;个性化装饰&#34;
+                    最终完善 : &#34;功能与美观平衡&#34;
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                  <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-rocket text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3 text-center">理由一：易落地</h4>
+                  <p class="text-sm text-gray-700 leading-relaxed">核心材料仅为废旧快递盒和胶带，几乎零成本。制作过程简单，不需要复杂的工具或高超的手工技巧。</p>
+                  <div class="mt-4 p-3 bg-neutral rounded-lg">
+                    <p class="text-xs text-secondary italic">参考：<a href="https://world.taobao.com/lang/zh-tw/shopping-guide/1924380275425411072.htm" class="citation-link" target="_blank">废旧材料DIY收纳方案</a>
+                    </p>
+                  </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                  <div class="w-16 h-16 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-lightbulb text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3 text-center">理由二：有创意</h4>
+                  <p class="text-sm text-gray-700 leading-relaxed">可折叠设计完美解决了空间有限的根本矛盾。分层隔板可自由调节，赋予产品极高的灵活性和适应性。</p>
+                  <div class="mt-4 p-3 bg-neutral rounded-lg">
+                    <p class="text-xs text-secondary italic">参考：<a href="https://www.ikea.cn/cn/zh/rooms/home-office/how-to/design-diy-6-ideas-to-help-you-create-your-own-desk-pub2bb7a629" class="citation-link" target="_blank">宜家DIY收纳理念</a>
+                    </p>
+                  </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                  <div class="w-16 h-16 bg-secondary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-leaf text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3 text-center">理由三：环保实用</h4>
+                  <p class="text-sm text-gray-700 leading-relaxed">100%采用废旧快递盒，实现废物再利用，倡导绿色生活方式。垂直收纳结构有效释放桌面空间。</p>
+                  <div class="mt-4 p-3 bg-neutral rounded-lg">
+                    <p class="text-xs text-secondary italic">参考：<a href="http://www.cnr.cn/sxpd/ws/20171123/t20171123_524037434.shtml" class="citation-link" target="_blank">校园环保创意活动</a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prototype Section -->
+      <section id="prototype" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="font-serif text-4xl font-semibold text-primary mb-12 text-center">原型制作 —— 变废为宝的魔法</h2>
+
+            <!-- Prototype Type -->
+            <div class="mb-12">
+              <div class="bg-gradient-to-r from-primary to-secondary text-white p-8 rounded-2xl shadow-xl">
+                <h3 class="font-serif text-2xl font-semibold mb-4">原型类型：实物改造类</h3>
+                <p class="text-lg leading-relaxed">
+                  本项目属于典型的&#34;<strong>实物改造类</strong>&#34;原型制作。我们并非创造一种全新的材料或技术，而是巧妙地利用现有废旧物品（主要是快递盒）的物理特性，通过结构设计和手工制作，赋予其全新的功能和价值。
+                </p>
+              </div>
+            </div>
+
+            <!-- Core Materials -->
+            <div class="mb-16">
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">核心材料</h3>
+              <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-neutral p-6 rounded-xl text-center">
+                  <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-box text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-2">废旧快递盒</h4>
+                  <p class="text-sm text-gray-700">结构完整、硬度较高的瓦楞纸板，确保收纳架的稳固性和承重能力。</p>
+                </div>
+                <div class="bg-neutral p-6 rounded-xl text-center">
+                  <div class="w-16 h-16 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-cut text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-2">裁纸刀/剪刀</h4>
+                  <p class="text-sm text-gray-700">用于精确裁剪纸板，保证边缘平整和制作精度。</p>
+                </div>
+                <div class="bg-neutral p-6 rounded-xl text-center">
+                  <div class="w-16 h-16 bg-secondary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-ruler text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-2">尺子/直尺</h4>
+                  <p class="text-sm text-gray-700">用于测量和绘制裁剪线，是保证制作精度的关键工具。</p>
+                </div>
+                <div class="bg-neutral p-6 rounded-xl text-center">
+                  <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-tape text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-2">胶带</h4>
+                  <p class="text-sm text-gray-700">主要用于固定和连接各个纸板部件，快速搭建结构。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Production Process -->
+            <div class="mb-16">
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">制作过程掠影</h3>
+              <div class="grid md:grid-cols-4 gap-6">
+                <div class="text-center">
+                  <div class="relative mb-4">
+                    <img src="https://kimi-web-img.moonshot.cn/img/p3-pc-sign.douyinpic.com/0da03b8cd8131f6726876adb6a4554d8dd510b59.webp" alt="设计图纸草图" class="w-full h-48 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="linedrawing" query="设计图纸草图" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                    <div class="absolute top-2 right-2 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-bold">1</div>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-2">设计与绘图</h4>
+                  <p class="text-sm text-gray-700">绘制详细的展开图和结构图，精确测量尺寸。</p>
+                </div>
+                <div class="text-center">
+                  <div class="relative mb-4">
+                    <img src="https://kimi-web-img.moonshot.cn/imagegen/20251229/0217669995220074d6fef69588cf5fe521a1e6494fd0573e149d9_0.jpeg" alt="使用裁纸刀精确裁剪瓦楞纸板制作收纳架" class="w-full h-48 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="photo" query="瓦楞纸板手工制作" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                    <div class="absolute top-2 right-2 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-bold">2</div>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-2">材料准备与裁剪</h4>
+                  <p class="text-sm text-gray-700">收集快递盒，拆解压平，按照图纸精确裁剪。</p>
+                </div>
+                <div class="text-center">
+                  <div class="relative mb-4">
+                    <img src="https://kimi-web-img.moonshot.cn/img/www.5g-o.com/0fe76e9ec542c1482b82457d226766e5399bc604.jpg" alt="瓦楞纸板手工制作组装过程" class="w-full h-48 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="photo" query="瓦楞纸板手工制作" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                    <div class="absolute top-2 right-2 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-bold">3</div>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-2">结构组装</h4>
+                  <p class="text-sm text-gray-700">沿着折叠线折出形状，使用胶带连接各部件。</p>
+                </div>
+                <div class="text-center">
+                  <div class="relative mb-4">
+                    <img src="https://kimi-web-img.moonshot.cn/img/placeholder-0620/图片7.png" alt="装饰完成的瓦楞纸板收纳架" class="w-full h-48 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="photo" query="瓦楞纸板收纳架成品" referrerpolicy="no-referrer" data-modified="1"/>
+                    <div class="absolute top-2 right-2 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-bold">4</div>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-2">功能测试与装饰</h4>
+                  <p class="text-sm text-gray-700">测试功能，使用包装纸进行装饰，提升美观度。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Function Demo -->
+            <div>
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">功能演示</h3>
+              <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-gradient-to-br from-primary to-secondary text-white p-6 rounded-xl shadow-lg">
+                  <div class="w-16 h-16 bg-white text-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-layer-group text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold mb-3 text-center">分层收纳</h4>
+                  <p class="text-sm opacity-90 leading-relaxed mb-4">通过可移动隔板形成多个独立收纳层，不同文具分门别类，一目了然。</p>
+                  <ul class="text-xs space-y-1 opacity-75">
+                    <li>• 上层：笔、尺子</li>
+                    <li>• 中层：橡皮、回形针</li>
+                    <li>• 下层：便签本、订书机</li>
+                  </ul>
+                </div>
+
+                <div class="bg-gradient-to-br from-accent to-secondary text-white p-6 rounded-xl shadow-lg">
+                  <div class="w-16 h-16 bg-white text-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-compress-arrows-alt text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold mb-3 text-center">可折叠</h4>
+                  <p class="text-sm opacity-90 leading-relaxed mb-4">不使用时轻松折叠成扁平结构，厚度仅有几厘米，可方便存放在书桌缝隙中。</p>
+                  <div class="bg-white/20 p-3 rounded-lg">
+                    <p class="text-xs">完美解决传统收纳工具在非使用状态下占用空间过大的痛点</p>
+                  </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-secondary to-primary text-white p-6 rounded-xl shadow-lg">
+                  <div class="w-16 h-16 bg-white text-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-th-large text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold mb-3 text-center">自由分区</h4>
+                  <p class="text-sm opacity-90 leading-relaxed mb-4">隔板可移动、可增减的模块化结构，用户可根据物品尺寸随时调整隔层大小。</p>
+                  <div class="bg-white/20 p-3 rounded-lg">
+                    <p class="text-xs">高度的可定制性，适应不同用户的个性化需求</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Showcase Section -->
+      <section id="showcase" class="py-20 bg-gradient-to-b from-neutral to-white">
+        <div class="container mx-auto px-6">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="font-serif text-4xl font-semibold text-primary mb-12 text-center">原型展示 —— 它真的能用！</h2>
+
+            <!-- Multi-angle Photos -->
+            <div class="mb-16">
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">多角度实拍图</h3>
+              <div class="grid md:grid-cols-3 gap-6">
+                <div class="relative group">
+                  <img src="https://kimi-web-img.moonshot.cn/img/cdn.ready-market.com.tw/a4ba036f6e0b88527fae3411d654cef945950ae5.jpg" alt="瓦楞纸板制作的桌面收纳架正面视图" class="w-full h-64 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="photo" query="瓦楞纸板收纳架" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                  <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-xl">
+                    <p class="text-white font-semibold">正面整体外观</p>
+                  </div>
+                  <div class="mt-4 p-4 bg-white rounded-lg shadow-sm">
+                    <h4 class="font-serif text-lg font-semibold text-primary mb-2">整体结构</h4>
+                    <p class="text-sm text-gray-700">瓦楞纸板制成，通过折叠和胶带固定，形成稳固立式结构，分为三层。</p>
+                  </div>
+                </div>
+
+                <div class="relative group">
+                  <img src="https://kimi-web-img.moonshot.cn/img/www.anlipaper.com/52cf6b25546df120d5eaa0ff2cafbf75b5c268fb.jpg" alt="瓦楞纸板收纳架整齐摆放文具" class="w-full h-64 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="photo" query="瓦楞纸板收纳架" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                  <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-xl">
+                    <p class="text-white font-semibold">使用状态展示</p>
+                  </div>
+                  <div class="mt-4 p-4 bg-white rounded-lg shadow-sm">
+                    <h4 class="font-serif text-lg font-semibold text-primary mb-2">使用状态</h4>
+                    <p class="text-sm text-gray-700">笔、尺子、橡皮等文具整齐收纳，分类明确，承重能力良好。</p>
+                  </div>
+                </div>
+
+                <div class="relative group">
+                  <img src="https://fixedplaceholder" alt="折叠后的纸板收纳架与书本厚度对比" class="w-full h-64 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="photo" query="折叠纸板收纳架" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                  <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-xl">
+                    <p class="text-white font-semibold">折叠状态对比</p>
+                  </div>
+                  <div class="mt-4 p-4 bg-white rounded-lg shadow-sm">
+                    <h4 class="font-serif text-lg font-semibold text-primary mb-2">折叠效果</h4>
+                    <p class="text-sm text-gray-700">折叠后与书本厚度相差无几，证明其在节省空间方面的卓越表现。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Before/After Comparison -->
+            <div class="mb-16">
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8 text-center">使用前后对比</h3>
+              <div class="grid md:grid-cols-2 gap-8">
+                <div class="relative">
+                  <div class="absolute top-4 left-4 bg-red-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    改造前
+                  </div>
+                  <img src="https://kimi-web-img.moonshot.cn/img/www.roomie.tw/03d4a3c8f62557cde818edb1d6b5042059627ce3.jpg" alt="杂乱的大学生宿舍桌面" class="w-full h-80 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="photo" query="杂乱的大学生宿舍桌面" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                  <div class="mt-4 p-4 bg-white rounded-lg shadow-sm">
+                    <h4 class="font-serif text-lg font-semibold text-red-600 mb-2">杂乱的书桌</h4>
+                    <ul class="text-sm text-gray-700 space-y-1">
+                      <li>• 书籍、文具、杂物堆积</li>
+                      <li>• 几乎没有干净的书写区域</li>
+                      <li>• 寻找物品非常困难</li>
+                      <li>• 显得拥挤、压抑，毫无条理</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="relative">
+                  <div class="absolute top-4 left-4 bg-green-500 text-white px-4 py-2 rounded-full text-sm font-semibold">
+                    改造后
+                  </div>
+                  <img src="https://kimi-web-img.moonshot.cn/img/image-cdn-flare.qdm.cloud/2f413f0e96188acec1a1d9a3f1b50ad9f07d0323.jpg" alt="整洁有序的学生桌面，配有收纳架" class="w-full h-80 object-cover rounded-xl shadow-lg" size="medium" aspect="wide" style="photo" query="学生桌面收纳整理" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+                  <div class="mt-4 p-4 bg-white rounded-lg shadow-sm">
+                    <h4 class="font-serif text-lg font-semibold text-green-600 mb-2">整洁的书桌</h4>
+                    <ul class="text-sm text-gray-700 space-y-1">
+                      <li>• 文具整齐收纳在架子上</li>
+                      <li>• 书籍码放井井有条</li>
+                      <li>• 桌面大部分区域被释放</li>
+                      <li>• 清爽、有序，让人心情舒畅</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Core Values -->
+            <div>
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8 text-center">核心价值</h3>
+              <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-gradient-to-br from-primary to-secondary text-white p-8 rounded-xl shadow-xl text-center">
+                  <div class="w-20 h-20 bg-white text-primary rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-tachometer-alt text-3xl"></i>
+                  </div>
+                  <h4 class="font-serif text-xl font-semibold mb-4">提升效率</h4>
+                  <p class="text-sm opacity-90 leading-relaxed">通过清晰的分类和开放式结构，用户可以快速找到所需文具，大大减少了寻找物品所浪费的时间。</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-accent to-secondary text-white p-8 rounded-xl shadow-xl text-center">
+                  <div class="w-20 h-20 bg-white text-primary rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-expand-arrows-alt text-3xl"></i>
+                  </div>
+                  <h4 class="font-serif text-xl font-semibold mb-4">释放空间</h4>
+                  <p class="text-sm opacity-90 leading-relaxed">可折叠设计使得收纳架在闲置时几乎不占用任何空间，最大限度地释放了宝贵的桌面空间。</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-secondary to-primary text-white p-8 rounded-xl shadow-xl text-center">
+                  <div class="w-20 h-20 bg-white text-primary rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-smile text-3xl"></i>
+                  </div>
+                  <h4 class="font-serif text-xl font-semibold mb-4">心情愉悦</h4>
+                  <p class="text-sm opacity-90 leading-relaxed">整洁有序的环境能够带来积极的心理暗示，减少焦虑感，提升用户的幸福感和满足感。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Highlights Section -->
+      <section id="highlights" class="py-20 bg-white">
+        <div class="container mx-auto px-6">
+          <div class="max-w-6xl mx-auto">
+            <h2 class="font-serif text-4xl font-semibold text-primary mb-12 text-center">创意亮点与加分项</h2>
+
+            <div class="grid md:grid-cols-3 gap-8">
+              <!-- 100% Eco-friendly -->
+              <div class="bg-gradient-to-br from-green-500 to-green-600 text-white p-8 rounded-2xl shadow-xl">
+                <div class="w-16 h-16 bg-white text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <i class="fas fa-recycle text-2xl"></i>
+                </div>
+                <h3 class="font-serif text-xl font-semibold mb-4 text-center">100%环保</h3>
+                <p class="text-sm opacity-90 leading-relaxed mb-4">
+                  整个收纳架的制作材料完全来源于废旧快递盒和胶带，没有使用任何新的、不可降解的材料。这不仅是对资源的有效再利用，更是对绿色、低碳生活方式的积极践行。
+                </p>
+                <div class="bg-white/20 p-3 rounded-lg">
+                  <p class="text-xs">参考：<a href="https://www.chinanews.com.cn/m/sh/shipin/cns/2017/12-15/news746710.shtml" class="text-white underline" target="_blank">高校环保创意活动</a>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Social Reusability -->
+              <div class="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-8 rounded-2xl shadow-xl">
+                <div class="w-16 h-16 bg-white text-blue-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <i class="fas fa-share-alt text-2xl"></i>
+                </div>
+                <h3 class="font-serif text-xl font-semibold mb-4 text-center">社交可复用</h3>
+                <p class="text-sm opacity-90 leading-relaxed mb-4">
+                  制作方法简单，材料易于获取，任何一个学生都可以轻松根据教程亲手制作。可以录制视频教程或图文攻略，通过校园论坛、社交媒体分享，形成积极的DIY社群。
+                </p>
+                <div class="bg-white/20 p-3 rounded-lg">
+                  <p class="text-xs">参考：<a href="http://www.cnr.cn/sxpd/ws/20171123/t20171123_524037434.shtml" class="text-white underline" target="_blank">校园创意分享活动</a>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Fun Design -->
+              <div class="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-8 rounded-2xl shadow-xl">
+                <div class="w-16 h-16 bg-white text-purple-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <i class="fas fa-palette text-2xl"></i>
+                </div>
+                <h3 class="font-serif text-xl font-semibold mb-4 text-center">趣味设计</h3>
+                <p class="text-sm opacity-90 leading-relaxed mb-4">
+                  用户可根据喜好为收纳架绘制独特图案、贴贴纸或写激励标语（如&#34;学霸的武器库&#34;），让收纳架成为反映用户品味、彰显个性的桌面装饰品。
+                </p>
+                <div class="bg-white/20 p-3 rounded-lg">
+                  <p class="text-xs">让整理和收纳本身也变成一件快乐的事情</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conclusion Section -->
+      <section id="conclusion" class="py-20 bg-gradient-to-b from-neutral to-white">
+        <div class="container mx-auto px-6">
+          <div class="max-w-4xl mx-auto">
+            <h2 class="font-serif text-4xl font-semibold text-primary mb-12 text-center">总结与展望</h2>
+
+            <!-- Project Review -->
+            <div class="mb-12">
+              <div class="bg-white p-8 rounded-2xl shadow-xl">
+                <h3 class="font-serif text-2xl font-semibold text-secondary mb-6">项目回顾</h3>
+                <p class="text-gray-700 leading-relaxed mb-4">
+                  本次项目从大学生宿舍桌面收纳这一微小但普遍的痛点出发，严格遵循设计思维的流程，经历痛点发现、问题定义、方案构思、原型制作和效果展示等多个阶段，最终成功地将一个废旧快递盒改造成了一个功能完善、创意十足的折叠分层文具收纳架。
+                </p>
+                <p class="text-gray-700 leading-relaxed">
+                  整个过程不仅锻炼了我们的观察能力、创新思维和动手能力，更重要的是，我们通过亲身实践，验证了&#34;<strong>小革新也能解决大问题</strong>&#34;的理念。我们从用户的真实需求出发，通过系统性的分析和创造性的设计，最终交付了一个低成本、高实用性、且充满环保趣味的解决方案。
+                </p>
+              </div>
+            </div>
+
+            <!-- Core Values -->
+            <div class="mb-12">
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">核心价值</h3>
+              <div class="grid md:grid-cols-3 gap-6">
+                <div class="text-center p-6 bg-white rounded-xl shadow-lg">
+                  <div class="w-16 h-16 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-dollar-sign text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3">低成本</h4>
+                  <p class="text-sm text-gray-700">项目所需材料均为废旧快递盒和常见文具，几乎零成本，使得每个学生都能轻松负担，具有极高的普及性。</p>
+                </div>
+
+                <div class="text-center p-6 bg-white rounded-xl shadow-lg">
+                  <div class="w-16 h-16 bg-accent text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-tools text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3">高实用性</h4>
+                  <p class="text-sm text-gray-700">产品功能明确，设计巧妙，通过分层收纳、可折叠、自由分区等功能，有效解决了桌面杂乱、取用不便、空间拥挤等核心痛点。</p>
+                </div>
+
+                <div class="text-center p-6 bg-white rounded-xl shadow-lg">
+                  <div class="w-16 h-16 bg-secondary text-white rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-heart text-2xl"></i>
+                  </div>
+                  <h4 class="font-serif text-lg font-semibold text-primary mb-3">环保有趣</h4>
+                  <p class="text-sm text-gray-700">项目将环保理念与DIY乐趣完美结合，不仅实现了资源的循环利用，更通过个性化装饰带来了创造的快乐和成就感。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Future Outlook -->
+            <div>
+              <h3 class="font-serif text-2xl font-semibold text-secondary mb-8">未来展望</h3>
+              <div class="bg-white p-8 rounded-2xl shadow-xl">
+                <p class="text-gray-700 leading-relaxed mb-6">
+                  尽管本次项目取得了初步的成功，但我们认为这个创意仍有巨大的提升和拓展空间。在未来的迭代中，我们可以从以下几个方面进行探索：
+                </p>
+                <div class="grid md:grid-cols-3 gap-6">
+                  <div class="p-4 bg-neutral rounded-lg">
+                    <h4 class="font-serif text-lg font-semibold text-primary mb-3">
+                      <i class="fas fa-shield-alt mr-2"></i>材料升级
+                    </h4>
+                    <p class="text-sm text-gray-700">考虑在纸板表面增加防水涂层或耐磨贴纸，提升收纳架的耐用性和防潮性，延长使用寿命。</p>
+                  </div>
+
+                  <div class="p-4 bg-neutral rounded-lg">
+                    <h4 class="font-serif text-lg font-semibold text-primary mb-3">
+                      <i class="fas fa-cubes mr-2"></i>模块化设计
+                    </h4>
+                    <p class="text-sm text-gray-700">进一步开发模块化组件，让用户可以自由组合和扩展收纳架功能，如增加笔筒模块、手机支架模块等。</p>
+                  </div>
+
+                  <div class="p-4 bg-neutral rounded-lg">
+                    <h4 class="font-serif text-lg font-semibold text-primary mb-3">
+                      <i class="fas fa-microchip mr-2"></i>智能化探索
+                    </h4>
+                    <p class="text-sm text-gray-700">探索将物联网技术融入其中，如添加传感器和指示灯，通过手机APP实现&#34;智能寻物&#34;功能。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Thank You Section -->
+      <section class="py-20 bg-primary text-white">
+        <div class="container mx-auto px-6">
+          <div class="max-w-4xl mx-auto text-center">
+            <h2 class="font-serif text-4xl font-semibold mb-6">感谢聆听</h2>
+            <h3 class="font-serif text-2xl text-accent mb-8">Q&amp;A</h3>
+
+            <div class="bg-white/10 p-8 rounded-2xl backdrop-blur-sm mb-8">
+              <p class="text-xl mb-4">宿舍可折叠分层文具收纳架</p>
+              <p class="text-lg text-accent">让快递盒变身，还你一个清爽书桌！</p>
+            </div>
+
+            <p class="text-lg opacity-90 mb-8">
+              感谢各位评委老师和同学们的聆听！感谢在设计思维创意改造营中给予我们指导和帮助的老师和同学们！
+            </p>
+
+            <div class="inline-block bg-accent text-white px-8 py-4 rounded-full text-lg font-semibold">
+              <i class="fas fa-question-circle mr-2"></i>
+              欢迎提问
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+        // Initialize Mermaid with custom configuration for better theme support
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#f7f5f0',
+                primaryTextColor: '#2c5530',
+                primaryBorderColor: '#2c5530',
+                lineColor: '#8b956d',
+                sectionBkgColor: 'rgba(44, 85, 48, 0.1)',
+                altSectionBkgColor: 'rgba(139, 149, 109, 0.1)',
+                gridColor: '#8b956d',
+                secondaryColor: '#d4a574',
+                tertiaryColor: '#f7f5f0',
+                background: '#ffffff',
+                mainBkg: '#ffffff',
+                secondBkg: '#f7f5f0',
+                tertiaryBkg: '#ffffff',
+                // Enhanced contrast colors
+                cScale0: '#2c5530',
+                cScale1: '#8b956d',
+                cScale2: '#d4a574',
+                cScale3: '#f7f5f0',
+                // Text colors for better readability
+                taskTextColor: '#2c5530',
+                taskTextOutsideColor: '#2c5530',
+                activeTaskTextColor: '#ffffff',
+                // Section colors with proper contrast
+                section0: 'rgba(44, 85, 48, 0.1)',
+                section1: 'rgba(139, 149, 109, 0.1)',
+                section2: 'rgba(212, 165, 116, 0.1)',
+                // Timeline specific colors
+                timelineSection0: 'rgba(44, 85, 48, 0.1)',
+                timelineSection1: 'rgba(139, 149, 109, 0.1)',
+                timelineSection2: 'rgba(212, 165, 116, 0.1)',
+                // Decision node colors
+                primaryBorderColor: '#2c5530',
+                decisionBkgColor: '#d4a574',
+                decisionTextColor: '#ffffff'
+            },
+            flowchart: {
+                useMaxWidth: false,
+                htmlLabels: true,
+                curve: 'basis'
+            },
+            timeline: {
+                useMaxWidth: false,
+                padding: 20,
+                numberSectionStyles: 3
+            },
+            gantt: {
+                useMaxWidth: false,
+                leftPadding: 20,
+                rightPadding: 20
+            }
+        });
+
+        // Initialize Mermaid Controls for zoom and pan
+        function initializeMermaidControls() {
+            const containers = document.querySelectorAll('.mermaid-container');
+
+            containers.forEach(container => {
+            const mermaidElement = container.querySelector('.mermaid');
+            let scale = 1;
+            let isDragging = false;
+            let startX, startY, translateX = 0, translateY = 0;
+
+            // 触摸相关状态
+            let isTouch = false;
+            let touchStartTime = 0;
+            let initialDistance = 0;
+            let initialScale = 1;
+            let isPinching = false;
+
+            // Zoom controls
+            const zoomInBtn = container.querySelector('.zoom-in');
+            const zoomOutBtn = container.querySelector('.zoom-out');
+            const resetBtn = container.querySelector('.reset-zoom');
+            const fullscreenBtn = container.querySelector('.fullscreen');
+
+            function updateTransform() {
+                mermaidElement.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+
+                if (scale > 1) {
+                container.classList.add('zoomed');
+                } else {
+                container.classList.remove('zoomed');
+                }
+
+                mermaidElement.style.cursor = isDragging ? 'grabbing' : 'grab';
+            }
+
+            if (zoomInBtn) {
+                zoomInBtn.addEventListener('click', () => {
+                scale = Math.min(scale * 1.25, 4);
+                updateTransform();
+                });
+            }
+
+            if (zoomOutBtn) {
+                zoomOutBtn.addEventListener('click', () => {
+                scale = Math.max(scale / 1.25, 0.3);
+                if (scale <= 1) {
+                    translateX = 0;
+                    translateY = 0;
+                }
+                updateTransform();
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                scale = 1;
+                translateX = 0;
+                translateY = 0;
+                updateTransform();
+                });
+            }
+
+            if (fullscreenBtn) {
+                fullscreenBtn.addEventListener('click', () => {
+                if (container.requestFullscreen) {
+                    container.requestFullscreen();
+                } else if (container.webkitRequestFullscreen) {
+                    container.webkitRequestFullscreen();
+                } else if (container.msRequestFullscreen) {
+                    container.msRequestFullscreen();
+                }
+                });
+            }
+
+            // Mouse Events
+            mermaidElement.addEventListener('mousedown', (e) => {
+                if (isTouch) return; // 如果是触摸设备，忽略鼠标事件
+
+                isDragging = true;
+                startX = e.clientX - translateX;
+                startY = e.clientY - translateY;
+                mermaidElement.style.cursor = 'grabbing';
+                updateTransform();
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging && !isTouch) {
+                translateX = e.clientX - startX;
+                translateY = e.clientY - startY;
+                updateTransform();
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isDragging && !isTouch) {
+                isDragging = false;
+                mermaidElement.style.cursor = 'grab';
+                updateTransform();
+                }
+            });
+
+            document.addEventListener('mouseleave', () => {
+                if (isDragging && !isTouch) {
+                isDragging = false;
+                mermaidElement.style.cursor = 'grab';
+                updateTransform();
+                }
+            });
+
+            // 获取两点之间的距离
+            function getTouchDistance(touch1, touch2) {
+                return Math.hypot(
+                touch2.clientX - touch1.clientX,
+                touch2.clientY - touch1.clientY
+                );
+            }
+
+            // Touch Events - 触摸事件处理
+            mermaidElement.addEventListener('touchstart', (e) => {
+                isTouch = true;
+                touchStartTime = Date.now();
+
+                if (e.touches.length === 1) {
+                // 单指拖动
+                isPinching = false;
+                isDragging = true;
+
+                const touch = e.touches[0];
+                startX = touch.clientX - translateX;
+                startY = touch.clientY - translateY;
+
+                } else if (e.touches.length === 2) {
+                // 双指缩放
+                isPinching = true;
+                isDragging = false;
+
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                initialDistance = getTouchDistance(touch1, touch2);
+                initialScale = scale;
+                }
+
+                e.preventDefault();
+            }, { passive: false });
+
+            mermaidElement.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && isDragging && !isPinching) {
+                // 单指拖动
+                const touch = e.touches[0];
+                translateX = touch.clientX - startX;
+                translateY = touch.clientY - startY;
+                updateTransform();
+
+                } else if (e.touches.length === 2 && isPinching) {
+                // 双指缩放
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                const currentDistance = getTouchDistance(touch1, touch2);
+
+                if (initialDistance > 0) {
+                    const newScale = Math.min(Math.max(
+                    initialScale * (currentDistance / initialDistance),
+                    0.3
+                    ), 4);
+                    scale = newScale;
+                    updateTransform();
+                }
+                }
+
+                e.preventDefault();
+            }, { passive: false });
+
+            mermaidElement.addEventListener('touchend', (e) => {
+                // 重置状态
+                if (e.touches.length === 0) {
+                isDragging = false;
+                isPinching = false;
+                initialDistance = 0;
+
+                // 延迟重置isTouch，避免鼠标事件立即触发
+                setTimeout(() => {
+                    isTouch = false;
+                }, 100);
+                } else if (e.touches.length === 1 && isPinching) {
+                // 从双指变为单指，切换为拖动模式
+                isPinching = false;
+                isDragging = true;
+
+                const touch = e.touches[0];
+                startX = touch.clientX - translateX;
+                startY = touch.clientY - translateY;
+                }
+
+                updateTransform();
+            });
+
+            mermaidElement.addEventListener('touchcancel', (e) => {
+                isDragging = false;
+                isPinching = false;
+                initialDistance = 0;
+
+                setTimeout(() => {
+                isTouch = false;
+                }, 100);
+
+                updateTransform();
+            });
+
+            // Enhanced wheel zoom with better center point handling
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const rect = container.getBoundingClientRect();
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const delta = e.deltaY > 0 ? 0.9 : 1.1;
+                const newScale = Math.min(Math.max(scale * delta, 0.3), 4);
+
+                // Adjust translation to zoom towards center
+                if (newScale !== scale) {
+                const scaleDiff = newScale / scale;
+                translateX = translateX * scaleDiff;
+                translateY = translateY * scaleDiff;
+                scale = newScale;
+
+                if (scale <= 1) {
+                    translateX = 0;
+                    translateY = 0;
+                }
+
+                updateTransform();
+                }
+            });
+
+            // Initialize display
+            updateTransform();
+            });
+        }
+
+        // Call the function to initialize mermaid controls
+        document.addEventListener('DOMContentLoaded', initializeMermaidControls);
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Highlight active section in TOC
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('section[id]');
+            const tocLinks = document.querySelectorAll('.toc-fixed a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.offsetHeight;
+                if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            tocLinks.forEach(link => {
+                link.classList.remove('bg-primary', 'text-white');
+                link.classList.add('text-secondary');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.remove('text-secondary');
+                    link.classList.add('bg-primary', 'text-white');
+                }
+            });
+        });
+    </script>
+  
+
+</body></html>
